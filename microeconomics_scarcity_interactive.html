@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microeconomics Practice – Scarcity</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#f5f7fa; margin:0; padding:24px; color:#202938; }
+  .card { max-width:760px; margin:24px auto; background:#fff; border:1px solid #d8dee8; border-radius:14px; padding:26px; box-shadow:0 4px 16px rgba(0,0,0,.06); }
+  h1 { font-size:26px; margin:0 0 6px; }
+  .sub { color:#5b6575; margin:0 0 22px; }
+  .question { background:#eaf2ff; border:2px solid #8db5ef; border-radius:10px; padding:18px; cursor:pointer; }
+  .question:focus { outline:3px solid #2563eb; outline-offset:3px; }
+  .hint { color:#536174; font-size:14px; margin:10px 0 0; }
+  .choices { display:none; margin-top:16px; padding:16px; background:#f7f9fc; border-radius:10px; }
+  .activity.open .choices { display:block; }
+  .choice { display:block; width:100%; text-align:left; padding:13px 14px; margin:9px 0; border:1px solid #cbd3df; border-radius:8px; background:#fff; font-size:16px; cursor:pointer; color:#202938; }
+  .choice:hover, .choice:focus { background:#edf4ff; border-color:#3976b9; outline:none; }
+  .choice:disabled { cursor:default; opacity:.85; }
+  .feedback { display:none; margin-top:14px; padding:14px; border-radius:9px; font-weight:600; line-height:1.45; }
+  .feedback.show { display:block; }
+  .feedback.good { background:#dcfce7; color:#166534; }
+  .feedback.try { background:#fff4d6; color:#854d0e; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+  .control { border:0; border-radius:8px; padding:10px 14px; background:#174a7e; color:white; cursor:pointer; font-size:14px; }
+  .control.secondary { background:#e8edf4; color:#263548; }
+  .small { color:#667085; font-size:13px; margin-top:18px; }
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>💡 Microeconomics Practice</h1>
+  <p class="sub">Topic 1: Scarcity · Practice Question 1</p>
+
+  <section class="activity" id="activity">
+    <div class="question" id="question" tabindex="0" role="button" aria-expanded="false">
+      <strong>Why is scarcity considered the fundamental economic problem?</strong>
+      <p class="hint">Hover over this question (or focus it using the keyboard) to reveal the choices and hear them read aloud.</p>
+    </div>
+
+    <div class="choices" id="choices">
+      <strong>Select the best answer:</strong>
+      <button class="choice" data-correct="false">A. Governments control all economic resources.</button>
+      <button class="choice" data-correct="true">B. Human wants are unlimited, but resources are limited.</button>
+      <button class="choice" data-correct="false">C. Businesses always produce fewer goods than consumers demand.</button>
+      <button class="choice" data-correct="false">D. People do not have enough money to purchase luxury goods.</button>
+
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="controls">
+        <button class="control secondary" id="replay" type="button">🔊 Read question and choices again</button>
+        <button class="control secondary" id="tryAgain" type="button" hidden>Try again</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="small">Voice uses your browser’s built-in text-to-speech. If you do not hear audio, check your device volume and browser speech settings.</p>
+</main>
+
+<script>
+(() => {
+  const activity = document.getElementById('activity');
+  const question = document.getElementById('question');
+  const choices = document.getElementById('choices');
+  const feedback = document.getElementById('feedback');
+  const buttons = [...document.querySelectorAll('.choice')];
+  const replay = document.getElementById('replay');
+  const tryAgain = document.getElementById('tryAgain');
+  let hasOpened = false;
+  let answeredCorrectly = false;
+
+  const questionText = 'Why is scarcity considered the fundamental economic problem?';
+  const choiceTexts = buttons.map(b => b.textContent.trim());
+
+  function speak(text) {
+    if (!('speechSynthesis' in window)) {
+      feedback.textContent = 'Speech playback is not supported by this browser. You can still read and answer the question.';
+      feedback.className = 'feedback show try';
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.92;
+    utterance.pitch = 1;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function openActivity(andSpeak = true) {
+    activity.classList.add('open');
+    question.setAttribute('aria-expanded', 'true');
+    if (andSpeak && !hasOpened) {
+      hasOpened = true;
+      speak(questionText + ' ' + choiceTexts.join(' '));
+    }
+  }
+
+  question.addEventListener('mouseenter', () => openActivity(true));
+  question.addEventListener('focus', () => openActivity(true));
+  question.addEventListener('click', () => openActivity(true));
+
+  // Keep the choices visible while the pointer moves from the question into the answers.
+  activity.addEventListener('mouseleave', () => {
+    if (!answeredCorrectly) {
+      activity.classList.remove('open');
+      question.setAttribute('aria-expanded', 'false');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+  });
+
+  buttons.forEach(button => {
+    button.addEventListener('click', () => {
+      if (answeredCorrectly) return;
+      if (button.dataset.correct === 'true') {
+        answeredCorrectly = true;
+        feedback.textContent = '🎉 Excellent! You got it right! Human wants are unlimited, while available resources are limited. Keep up the great work!';
+        feedback.className = 'feedback show good';
+        buttons.forEach(b => b.disabled = true);
+        tryAgain.hidden = true;
+        speak('Excellent! You got it right! Human wants are unlimited, while available resources are limited. Keep up the great work!');
+      } else {
+        feedback.textContent = '😊 Not quite! That is not the best answer. Think about the difference between unlimited human wants and limited resources, then try again.';
+        feedback.className = 'feedback show try';
+        speak('Not quite. That is not the best answer. Think about the difference between unlimited human wants and limited resources, then try again.');
+        tryAgain.hidden = false;
+      }
+    });
+  });
+
+  replay.addEventListener('click', () => {
+    speak(questionText + ' ' + choiceTexts.join(' '));
+  });
+
+  tryAgain.addEventListener('click', () => {
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+    tryAgain.hidden = true;
+    buttons.forEach(b => b.disabled = false);
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  });
+})();
+</script>
+</body>
+</html>
